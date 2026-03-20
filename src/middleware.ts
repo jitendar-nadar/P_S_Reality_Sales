@@ -21,9 +21,10 @@ export default withAuth(
     return NextResponse.next();
   },
   {
+    secret:
+      process.env.NEXTAUTH_SECRET || "estatehub-dev-secret-change-in-production",
     callbacks: {
       authorized: ({ token, req }) => {
-        if (req.nextUrl.pathname === "/login") return true;
         if (req.nextUrl.pathname.startsWith("/admin")) return !!token;
         return true;
       },
@@ -32,5 +33,5 @@ export default withAuth(
 );
 
 export const config = {
-  matcher: ["/admin/:path*", "/login"],
+  matcher: ["/admin/:path*"],
 };
