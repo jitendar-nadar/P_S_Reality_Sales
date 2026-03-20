@@ -1,0 +1,23 @@
+[
+  {
+    "id": "1",
+    "email": "superadmin@estatehub.com",
+    "name": "Super Admin",
+    "role": "super_admin",
+    "passwordHash": "$2a$10$5G/wu0yUDXTnkQXzv.QNIOdkTTX9aPjQB61o70jkFBZ6jslcHU4Mm"
+  },
+  {
+    "id": "2",
+    "email": "admin@estatehub.com",
+    "name": "Admin",
+    "role": "admin",
+    "passwordHash": "$2a$10$ETIOsw.Cnt9AlD3Fg3YJh.ZKjYVRGryRAmiUssOsDuTQSGgWvmOEW"
+  },
+  {
+    "id": "3",
+    "email": "user@estatehub.com",
+    "name": "User",
+    "role": "user",
+    "passwordHash": "$2a$10$xUGejbZxlJLM2x8i4ERrLegmKZwjnF9ClxKgx8iNpkwvFaxEHeDf2"
+  }
+]
