@@ -18,7 +18,7 @@ export default async function EditUserPage({
         href="/admin/users"
         className="text-sm text-slate-600 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 mb-6 inline-block"
       >
-        ← Back to User Master
+        ← Back to users
       </Link>
       <h2 className="text-xl font-semibold text-slate-900 dark:text-white mb-6">
         Edit user

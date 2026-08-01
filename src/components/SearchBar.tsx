@@ -38,8 +38,23 @@ export default function SearchBar() {
     }
   };
 
+  const [priceError, setPriceError] = useState("");
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setPriceError("");
+    const min = minPrice ? Number(minPrice) : null;
+    const max = maxPrice ? Number(maxPrice) : null;
+    if (
+      min !== null &&
+      max !== null &&
+      !Number.isNaN(min) &&
+      !Number.isNaN(max) &&
+      min > max
+    ) {
+      setPriceError("Minimum price cannot exceed maximum price.");
+      return;
+    }
     const params = new URLSearchParams();
     if (state) params.set("state", state);
     if (city) params.set("city", city);
@@ -47,6 +62,17 @@ export default function SearchBar() {
     if (minPrice) params.set("minPrice", minPrice);
     if (maxPrice) params.set("maxPrice", maxPrice);
     router.push(`/listings?${params.toString()}`);
+  }
+
+  const hasFilters = Boolean(state || city || type || minPrice || maxPrice);
+
+  function clearFilters() {
+    setState("");
+    setCity("");
+    setType("");
+    setMinPrice("");
+    setMaxPrice("");
+    router.push("/listings");
   }
 
   return (
@@ -138,7 +164,21 @@ export default function SearchBar() {
           />
         </div>
       </div>
-      <div className="mt-4 flex justify-end">
+      {priceError && (
+        <p className="mt-3 text-sm text-red-600 dark:text-red-400" role="alert">
+          {priceError}
+        </p>
+      )}
+      <div className="mt-4 flex justify-end gap-2">
+        {hasFilters && (
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="touch-target px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+          >
+            Clear
+          </button>
+        )}
         <button
           type="submit"
           className="touch-target px-5 py-2.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-white font-medium focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 transition-colors"

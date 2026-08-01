@@ -39,7 +39,7 @@ export default async function UserMasterPage({
       )}
 
       <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">
-        User Master ({users.length})
+        User management ({users.length})
       </h2>
 
       {users.length === 0 ? (

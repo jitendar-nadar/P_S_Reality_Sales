@@ -1,9 +1,37 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPropertyById } from "@/lib/data";
 import { formatPriceINR } from "@/lib/format";
+import { buildPageMetadata } from "@/lib/metadata";
+import { getSiteConfig } from "@/lib/site-config";
 import PropertyShareActions from "@/components/PropertyShareActions";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const property = await getPropertyById(id);
+  const config = getSiteConfig();
+
+  if (!property) {
+    return buildPageMetadata(config, "Property not found");
+  }
+
+  return {
+    ...buildPageMetadata(
+      config,
+      property.title,
+      `${formatPriceINR(property.price)} · ${property.city}, ${property.state}`
+    ),
+    openGraph: property.images[0]
+      ? { images: [{ url: property.images[0] }] }
+      : undefined,
+  };
+}
 
 export default async function PropertyPage({
   params,
@@ -14,10 +42,12 @@ export default async function PropertyPage({
   const property = await getPropertyById(id);
   if (!property) notFound();
 
+  const { contactPhone, contactEmail, siteUrl } = getSiteConfig();
+
   const [primaryImage, ...restImages] = property.images;
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://your-domain.com";
-  const propertyUrl = `${siteUrl}/property/${property.id}`;
+  const baseUrl = siteUrl ?? "http://localhost:3000";
+  const propertyUrl = `${baseUrl}/property/${property.id}`;
   const shareMessage = [
     `${property.title}`,
     `${property.city}, ${property.state} • ${formatPriceINR(property.price)}`,
@@ -123,27 +153,37 @@ export default async function PropertyPage({
               <div>
                 <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-3">Contact agent</p>
                 <div className="flex flex-col sm:flex-row gap-3">
-                  <a
-                    href={`tel:+919876543210`}
-                    className="touch-target inline-flex items-center justify-center gap-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-white font-medium px-5 py-3 shadow-sm transition focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
-                  >
-                    <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                    </svg>
-                    Call agent
-                  </a>
-                  <a
-                    href="#"
-                    className="touch-target inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium px-5 py-3 shadow-sm transition hover:bg-slate-50 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
-                  >
-                    <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                      <line x1="16" y1="2" x2="16" y2="6" />
-                      <line x1="8" y1="2" x2="8" y2="6" />
-                      <line x1="3" y1="10" x2="21" y2="10" />
-                    </svg>
-                    Schedule tour
-                  </a>
+                  {contactPhone && (
+                    <a
+                      href={`tel:${contactPhone.replace(/\s/g, "")}`}
+                      className="touch-target inline-flex items-center justify-center gap-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-white font-medium px-5 py-3 shadow-sm transition focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
+                    >
+                      <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                      </svg>
+                      Call agent
+                    </a>
+                  )}
+                  {contactEmail && (
+                    <a
+                      href={`mailto:${contactEmail}`}
+                      className="touch-target inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium px-5 py-3 shadow-sm transition hover:bg-slate-50 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
+                    >
+                      <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                        <polyline points="22,6 12,13 2,6" />
+                      </svg>
+                      Email agent
+                    </a>
+                  )}
+                  {!contactPhone && !contactEmail && (
+                    <Link
+                      href="/contact"
+                      className="text-sm text-primary-600 dark:text-primary-400 font-medium hover:underline"
+                    >
+                      Contact us for inquiries →
+                    </Link>
+                  )}
                 </div>
               </div>
 

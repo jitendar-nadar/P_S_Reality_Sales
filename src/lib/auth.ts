@@ -24,6 +24,15 @@ declare module "next-auth/jwt" {
   }
 }
 
+function getAuthSecret(): string {
+  const secret = process.env.NEXTAUTH_SECRET?.trim();
+  if (secret) return secret;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("NEXTAUTH_SECRET must be set in production");
+  }
+  return "estatehub-dev-secret-change-in-production";
+}
+
 export const authOptions: NextAuthOptions = {
   providers: [
     CredentialsProvider({
@@ -74,7 +83,7 @@ export const authOptions: NextAuthOptions = {
   pages: {
     signIn: "/login",
   },
-  secret: process.env.NEXTAUTH_SECRET || "estatehub-dev-secret-change-in-production",
+  secret: getAuthSecret(),
 };
 
 export { canAccessAdmin };

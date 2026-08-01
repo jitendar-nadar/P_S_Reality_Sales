@@ -1,18 +1,31 @@
 "use client";
 
 import { signIn } from "next-auth/react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useState, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import Link from "next/link";
 
-function LoginForm() {
-  const router = useRouter();
+interface LoginFormProps {
+  companyName: string;
+}
+
+export default function LoginForm({ companyName }: LoginFormProps) {
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/";
+  const authError = searchParams.get("error");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const errorFromQuery =
+    authError === "Configuration"
+      ? "Server configuration issue. Please verify NEXTAUTH_SECRET, NEXTAUTH_URL, and database environment variables on deployment."
+      : authError === "AccessDenied"
+        ? "Access denied. Please sign in with a valid account."
+        : authError === "Verification"
+          ? "Session verification failed. Please try signing in again."
+          : "";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -29,8 +42,7 @@ function LoginForm() {
         setLoading(false);
         return;
       }
-      router.push(callbackUrl);
-      router.refresh();
+      window.location.assign(callbackUrl);
     } catch {
       setError("Something went wrong");
       setLoading(false);
@@ -38,19 +50,21 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-[60vh] flex items-center justify-center px-4">
+    <div className="min-h-[70vh] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm">
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white text-center mb-2">
-          Sign in
-        </h1>
-        <p className="text-slate-600 dark:text-slate-400 text-center text-sm mb-6">
-          Use your EstateHub account
-        </p>
+        <div className="text-center mb-8">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+            Welcome back
+          </h1>
+          <p className="text-slate-600 dark:text-slate-400 text-sm mt-2">
+            Sign in to your {companyName} account
+          </p>
+        </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {error && (
+        <form onSubmit={handleSubmit} className="space-y-4 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+          {(error || errorFromQuery) && (
             <div className="rounded-lg bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 px-4 py-3 text-sm">
-              {error}
+              {error || errorFromQuery}
             </div>
           )}
           <div>
@@ -96,27 +110,17 @@ function LoginForm() {
           </Link>
         </p>
 
-        <div className="mt-8 p-4 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-400">
-          <p className="font-medium mb-2">Demo accounts:</p>
-          <ul className="space-y-1">
-            <li>Super Admin: superadmin@estatehub.com / superadmin123</li>
-            <li>Admin: admin@estatehub.com / admin123</li>
-            <li>User: user@estatehub.com / user123</li>
-          </ul>
-        </div>
+        {process.env.NODE_ENV === "development" && (
+          <div className="mt-8 p-4 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-400">
+            <p className="font-medium mb-2">Development accounts:</p>
+            <ul className="space-y-1">
+              <li>Super Admin: superadmin@estatehub.com / superadmin123</li>
+              <li>Admin: admin@estatehub.com / admin123</li>
+              <li>User: user@estatehub.com / user123</li>
+            </ul>
+          </div>
+        )}
       </div>
     </div>
-  );
-}
-
-export default function LoginPage() {
-  return (
-    <Suspense fallback={
-      <div className="min-h-[60vh] flex items-center justify-center px-4">
-        <div className="w-full max-w-sm text-center text-slate-500 dark:text-slate-400">Loading…</div>
-      </div>
-    }>
-      <LoginForm />
-    </Suspense>
   );
 }

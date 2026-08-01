@@ -1,33 +1,41 @@
 import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
+import { getServerSession } from "next-auth";
 import "./globals.css";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import SessionProvider from "@/components/SessionProvider";
+import { authOptions } from "@/lib/auth";
+import { buildRootMetadata } from "@/lib/metadata";
+import { getPrimaryColorStyle, getSiteConfig } from "@/lib/site-config";
 
-export const metadata: Metadata = {
-  title: "EstateHub – Find Your Home",
-  description: "Browse properties on web, tablet, and mobile. Find houses, apartments, and condos.",
-};
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter",
+});
+
+const siteConfig = getSiteConfig();
+
+export const metadata: Metadata = buildRootMetadata(siteConfig);
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
+  themeColor: siteConfig.primaryColor,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const session = await getServerSession(authOptions);
+  const primaryColorStyle = getPrimaryColorStyle(siteConfig.primaryColor);
+
   return (
-    <html lang="en" className="scroll-smooth">
-      <body className="min-h-screen flex flex-col antialiased">
-        <SessionProvider>
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </SessionProvider>
+    <html lang="en" className={`scroll-smooth ${inter.variable}`} style={primaryColorStyle}>
+      <body className="min-h-screen flex flex-col antialiased font-sans">
+        <SessionProvider session={session}>{children}</SessionProvider>
       </body>
     </html>
   );

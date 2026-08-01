@@ -1,4 +1,7 @@
 node_modules/
 .next/
 .env.local
+.env
+dist/
 realestate-website/
+.DS_Store

@@ -1,77 +1,123 @@
-# EstateHub – Real Estate App
+# White-Label Real Estate Platform
 
-A responsive real estate listing app for **India**, built for **web**, **iPad**, and **mobile**. Built with Next.js 14, TypeScript, and Tailwind CSS.
+A production-ready, white-label real estate listing platform built with **Next.js 14**, **TypeScript**, **Tailwind CSS**, and **MongoDB**. Configure branding and contact details via environment variables — no code changes needed per client.
 
 ## Features
 
-- **India default** – All Indian states and union territories with major cities; prices in ₹ (INR)
-- **State & city filters** – Dropdowns for state and city (city list depends on selected state)
-- **Responsive layout** – Mobile-first design with breakpoints for phone, tablet, and desktop
-- **Property listings** – Browse with search and filters (state, city, type, price)
-- **Property details** – Full listing page with images, BHK, area, pincode
-- **Role-based login** – **Super Admin** (full access), **Admin** (admin panel), **User** (website only). Admin panel is protected; only admin and super_admin can access `/admin`.
-- **Admin panel** – Add properties at `/admin`; data is stored in `data/properties.json`
-- **Touch-friendly** – Large tap targets and mobile navigation
-- **Dark mode** – Respects system preference via CSS variables
+- **White-label branding** — Company name, logo, primary color, tagline, hero copy, contact info, social links (env-driven)
+- **Property listings** — Search and filter by state, city, type, and price (India-focused defaults)
+- **Property detail pages** — Gallery, specs, share actions, contact CTAs
+- **Role-based access** — Super Admin, Admin, and User roles
+- **Admin panel** — Manage all properties and users
+- **User dashboard** — Users manage their own listings
+- **SEO ready** — Sitemap, robots.txt, Open Graph metadata, dynamic favicon
+- **Legal pages** — Privacy, Terms, Contact
+- **Responsive** — Mobile-first public site and admin/dashboard shells
+- **Dark mode** — Follows system preference
 
-## Run locally
+## Requirements
 
-**Recommended: use the dev server** (avoids chunk-loading issues):
+- **Node.js** 18 or later
+- **npm** 9 or later
+- **MongoDB** 6+ (local or [MongoDB Atlas](https://www.mongodb.com/atlas))
+
+## Quick start
 
 ```bash
-cd real-estate-app
 npm install
+cp .env.example .env.local
+# Edit .env.local — see documentation/index.html for full guide
 npm run dev
 ```
 
-Optional: copy `cp .env.example .env.local` and set `NEXTAUTH_SECRET` for production. If `npm install` fails with cache permission errors, run `sudo chown -R $(whoami) ~/.npm` then try again.
+Open [http://localhost:3000](http://localhost:3000).
 
-Open [http://localhost:3000](http://localhost:3000) in a browser. Resize the window or use DevTools device emulation to test tablet and mobile.
+### Development demo data
 
-If you see **"Cannot find module './XXX.js'"** when using `npm start` (production build), delete the build cache and rebuild from the project root: `rm -rf .next && npm run build && npm start`. Always run `npm start` from the same directory where you ran `npm run build`.
+To seed sample properties and users on first run (development only):
 
-## Build for production
+```env
+SEED_DEMO_DATA=true
+```
+
+Demo accounts (shown on login page in development only):
+
+| Role        | Email                     | Password       |
+|-------------|---------------------------|----------------|
+| Super Admin | superadmin@estatehub.com  | superadmin123  |
+| Admin       | admin@estatehub.com       | admin123       |
+| User        | user@estatehub.com        | user123        |
+
+## Environment variables
+
+Copy `.env.example` to `.env.local` and configure:
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `MONGODB_URI` | Yes | MongoDB connection string |
+| `NEXTAUTH_SECRET` | Yes | Session secret (32+ chars in production) |
+| `NEXTAUTH_URL` | Yes | App URL (e.g. `http://localhost:3000`) |
+| `NEXT_PUBLIC_SITE_URL` | Yes (prod) | Public URL for SEO and share links |
+| `NEXT_PUBLIC_COMPANY_NAME` | No | Brand name |
+| `NEXT_PUBLIC_COMPANY_LOGO` | No | Logo path or URL |
+| `NEXT_PUBLIC_PRIMARY_COLOR` | No | Brand hex color |
+| `NEXT_PUBLIC_CONTACT_PHONE` | No | Contact phone |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | No | Contact email |
+| `NEXT_PUBLIC_COMPANY_ADDRESS` | No | Office address |
+
+See `.env.example` for the full list including hero text and social links.
+
+## Production build
 
 ```bash
 npm run build
 npm start
 ```
 
+**Important:** Set a strong `NEXTAUTH_SECRET` and correct `NEXTAUTH_URL` / `NEXT_PUBLIC_SITE_URL` before deploying. Do not enable `SEED_DEMO_DATA` in production.
+
+## ThemeForest packaging
+
+To verify the build and create an upload-ready ZIP:
+
+```bash
+npm run package:themeforest
+```
+
+Output: `dist/real-estate-app-themeforest-v1.0.0.zip`
+
+Full buyer documentation: **[documentation/index.html](./documentation/index.html)**
+
 ## Project structure
 
-- `src/app/` – Next.js App Router pages (home, listings, property detail, **admin**)
-- `src/app/api/properties/` – API routes to list and create properties
-- `src/components/` – Header, Footer, PropertyCard, SearchBar
-- `src/lib/` – Types, **storage** (JSON file read/write), Indian states/cities, INR formatting
-- `data/properties.json` – Stored properties (created on first run; seed data if missing)
+```
+src/
+├── app/
+│   ├── (public)/          # Public website (home, listings, contact, legal)
+│   ├── admin/             # Admin panel
+│   ├── dashboard/         # User dashboard
+│   └── api/               # REST + NextAuth routes
+├── components/            # UI components
+└── lib/                   # Config, auth, database, utilities
+documentation/             # ThemeForest install guide (HTML)
+```
 
-## Role-based access
+## Deployment
 
-| Role        | Website (home, listings, property) | Admin panel (/admin) |
-|------------|-------------------------------------|----------------------|
-| **Super Admin** | Yes                                | Yes (full access)    |
-| **Admin**      | Yes                                | Yes                  |
-| **User**       | Yes                                | No (redirected home) |
+Works on **Vercel**, **Railway**, **Render**, **DigitalOcean**, or any Node.js host with MongoDB access. See `documentation/index.html` for step-by-step deployment notes.
 
-- **Login** at `/login`. The **Admin** link in the header is only visible to Super Admin and Admin.
-- **Demo accounts** (see also on the login page):
-  - Super Admin: `superadmin@estatehub.com` / `superadmin123`
-  - Admin: `admin@estatehub.com` / `admin123`
-  - User: `user@estatehub.com` / `user123`
+## Credits
 
-User accounts are stored in `data/users.json` (created on first run with the demo users). Set `NEXTAUTH_SECRET` in `.env.local` for production.
+- [Next.js](https://nextjs.org/)
+- [Tailwind CSS](https://tailwindcss.com/)
+- [NextAuth.js](https://next-auth.js.org/)
+- [Inter](https://fonts.google.com/specimen/Inter) via `next/font/google`
+- Demo property images may use [Unsplash](https://unsplash.com) (replace with client-owned assets in production)
 
-## Admin panel
+## License
 
-1. Sign in as **Super Admin** or **Admin** and go to **Admin** in the header (or `/admin`).
-2. Click **Add property** to open the form.
-3. Fill in title, price, type, state, city, pincode, area, and optional description, address, images (one URL per line or comma-separated).
-4. Submit; the property is saved to `data/properties.json` and appears on the site.
+See ThemeForest license terms included with your purchase.
 
-## Making it production-ready
+## Support
 
-- Set a strong `NEXTAUTH_SECRET` and use HTTPS (`NEXTAUTH_URL`)
-- Optionally replace file storage with a database (e.g. Prisma + Postgres) and keep using the same API
-- Add authentication if you need saved searches or favorites
-- Add a PWA manifest and service worker for “Add to Home Screen” on iOS/Android
-- Configure real image CDN and optimize with Next.js Image
+Refer to `documentation/index.html` for installation help. For item support, contact the author via your ThemeForest purchase page.

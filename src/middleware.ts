@@ -1,6 +1,15 @@
 import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
 
+function getAuthSecret(): string {
+  const secret = process.env.NEXTAUTH_SECRET?.trim();
+  if (secret) return secret;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("NEXTAUTH_SECRET must be set in production");
+  }
+  return "estatehub-dev-secret-change-in-production";
+}
+
 export default withAuth(
   function middleware(req) {
     const token = req.nextauth.token;
@@ -21,8 +30,7 @@ export default withAuth(
     return NextResponse.next();
   },
   {
-    secret:
-      process.env.NEXTAUTH_SECRET || "estatehub-dev-secret-change-in-production",
+    secret: getAuthSecret(),
     callbacks: {
       authorized: ({ token, req }) => {
         if (req.nextUrl.pathname.startsWith("/admin")) return !!token;
